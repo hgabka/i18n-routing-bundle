@@ -17,6 +17,16 @@ JMS\I18nRoutingBundle\JMSI18nRoutingBundle::class => ['all' => true],
 
 Opcionális: a `jms/translation-bundle` az útvonalak fordítási kulcsainak kinyeréséhez (`bin/console translation:extract <nyelv> --enable-extractor=jms_i18n_routing`).
 
+### Repók
+
+A hgabka csomagok nem szerepelnek a Packagiten, ezért a projekt `composer.json`-jában fel kell venni a repóikat (a függőségek saját `repositories` mezőjét a Composer nem olvassa). A repók nyilvánosak, az `https` url-ekhez nem kell SSH kulcs. Aki GitHub SSH kulccsal dolgozik, használhatja a `git@github.com:hgabka/<név>.git` url-eket is. Kulcs nélkül az anonim GitHub API kérés-limit (60/óra) miatt a Composer előbb-utóbb tokent kérhet.
+
+```json
+"repositories": [
+    {"type": "vcs", "url": "https://github.com/hgabka/i18n-routing-bundle.git"}
+]
+```
+
 ## Konfiguráció
 
 ```yaml

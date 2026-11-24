@@ -14,6 +14,60 @@
             "email": "hgabka@gmail.com"
         }
     ],
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/logger-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/node-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/media-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/settings-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/utils-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/seo-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/doctrine-translatable.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/doctrine-translatable-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/email-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/simple-content-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/acl-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/security-acl.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/pagepart-bundle.git"
+        }
+    ],
     "require": {
         "php": "^8.2",
         "symfony/framework-bundle": "^7.0|^8.0"
@@ -41,7 +95,12 @@
         }
     },
     "require-dev": {
+        "doctrine/doctrine-bundle": "^2.11|^3.0",
+        "hgabka/acl-bundle": "^7.1|^8.0",
         "phpunit/phpunit": "^10.5|^11.0|^12.0|^13.0",
-        "symfony/translation": "^7.0|^8.0"
+        "symfony/security-acl": "^7.1|^8.0",
+        "symfony/translation": "^7.0|^8.0",
+        "symfony/validator": "^7.0|^8.0",
+        "symfony/yaml": "^7.0|^8.0"
     }
 }
