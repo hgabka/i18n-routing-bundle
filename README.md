@@ -1,6 +1,6 @@
 # hgabka/i18n-routing-bundle
 
-A [JMSI18nRoutingBundle](https://github.com/schmittjoh/JMSI18nRoutingBundle) fork-ja Symfony 7/8 (PHP 8.2+) támogatással. Többnyelvű útvonalakat tesz lehetővé: a meglévő route-jaidat nem kell módosítani, a bundle minden nyelvhez létrehozza az útvonal nyelvi változatát (nyelv-előtaggal, hosztonként vagy lefordított útvonal-mintákkal), és a `router` szolgáltatást a saját `I18nRouter`-ére cseréli.
+A [JMSI18nRoutingBundle](https://github.com/schmittjoh/JMSI18nRoutingBundle) fork-ja Symfony 7/8 (PHP 8.4+) támogatással. Többnyelvű útvonalakat tesz lehetővé: a meglévő route-jaidat nem kell módosítani, a bundle minden nyelvhez létrehozza az útvonal nyelvi változatát (nyelv-előtaggal, hosztonként vagy lefordított útvonal-mintákkal), és a `router` szolgáltatást a saját `I18nRouter`-ére cseréli.
 
 A névtér és a konfigurációs gyökér az eredetit követi (`JMS\I18nRoutingBundle`, `jms_i18n_routing`), így az upstream dokumentáció érvényes maradt; a lényeg alább, a teljes leírás: [Resources/doc/index.rst](Resources/doc/index.rst).
 
