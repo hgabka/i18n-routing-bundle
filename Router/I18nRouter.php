@@ -26,12 +26,19 @@ use Symfony\Component\Routing\RouterInterface;
 class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableInterface
 {
     private ?array $hostMap = [];
+
     private ?string $i18nLoaderId = null;
+
     private bool $redirectToHost = true;
+
     private ?LocaleResolverInterface $localeResolver = null;
+
     private ?string $defaultLocale = null;
+
     private RequestContext $context;
+
     private ?UrlMatcher $matcher = null;
+
     private ?UrlGenerator $generator = null;
 
     public function __construct(
@@ -89,16 +96,6 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
     public function getContext(): RequestContext
     {
         return $this->context;
-    }
-
-    private function getMatcher(): UrlMatcher
-    {
-        return $this->matcher ??= new UrlMatcher($this->getRouteCollection(), $this->context);
-    }
-
-    private function getGenerator(): UrlGenerator
-    {
-        return $this->generator ??= new UrlGenerator($this->getRouteCollection(), $this->context);
     }
 
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
@@ -179,6 +176,16 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return $this->matchI18n($this->getMatcher()->matchRequest($request), $request->getPathInfo());
     }
 
+    private function getMatcher(): UrlMatcher
+    {
+        return $this->matcher ??= new UrlMatcher($this->getRouteCollection(), $this->context);
+    }
+
+    private function getGenerator(): UrlGenerator
+    {
+        return $this->generator ??= new UrlGenerator($this->getRouteCollection(), $this->context);
+    }
+
     private function matchI18n(array $params, $url)
     {
         if (false === $params) {
@@ -215,7 +222,7 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
                 if ($this->hostMap) {
                     // generate host maps
                     $hostMap = $this->hostMap;
-                    $availableHosts = array_map(function ($locale) use ($hostMap) {
+                    $availableHosts = array_map(static function ($locale) use ($hostMap) {
                         return $hostMap[$locale];
                     }, $params['_locales']);
 

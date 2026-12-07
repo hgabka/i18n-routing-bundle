@@ -12,7 +12,9 @@ use Symfony\Component\Routing\RouterInterface;
 class RouteTranslationExtractor implements ExtractorInterface
 {
     private $router;
+
     private $routeExclusionStrategy;
+
     private $domain = 'routes';
 
     public function __construct(RouterInterface $router, RouteExclusionStrategyInterface $routeExclusionStrategy)
@@ -21,7 +23,7 @@ class RouteTranslationExtractor implements ExtractorInterface
         $this->routeExclusionStrategy = $routeExclusionStrategy;
     }
 
-    public function setDomain($domain)
+    public function setDomain($domain): void
     {
         $this->domain = $domain;
     }

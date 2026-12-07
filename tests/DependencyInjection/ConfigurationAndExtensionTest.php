@@ -2,31 +2,22 @@
 
 namespace JMS\I18nRoutingBundle\Tests\DependencyInjection;
 
+use Exception;
 use JMS\I18nRoutingBundle\DependencyInjection\Compiler\SetRouterPass;
 use JMS\I18nRoutingBundle\DependencyInjection\Configuration;
 use JMS\I18nRoutingBundle\DependencyInjection\JMSI18nRoutingExtension;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 
+/**
+ * @coversNothing
+ */
 class ConfigurationAndExtensionTest extends TestCase
 {
-    private function process(array $config): array
-    {
-        return (new Processor())->processConfiguration(new Configuration(), [$config]);
-    }
-
-    private function load(array $config, array $bundles = []): ContainerBuilder
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('kernel.bundles', $bundles);
-        (new JMSI18nRoutingExtension())->load([$config], $container);
-
-        return $container;
-    }
-
     public function testDefaults(): void
     {
         $config = $this->process(['default_locale' => 'en', 'locales' => ['en', 'de']]);
@@ -63,7 +54,7 @@ class ConfigurationAndExtensionTest extends TestCase
 
     public function testHostsMustBeUnique(): void
     {
-        $this->expectException(\Exception::class);
+        $this->expectException(Exception::class);
         $this->process(['default_locale' => 'en', 'locales' => ['en', 'de'], 'hosts' => ['en' => 'example.com', 'de' => 'example.com']]);
     }
 
@@ -135,7 +126,21 @@ class ConfigurationAndExtensionTest extends TestCase
         $container = new ContainerBuilder();
         $container->setDefinition('translator', new Definition('%translator.identity.class%'));
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(RuntimeException::class);
         (new SetRouterPass())->process($container);
+    }
+
+    private function process(array $config): array
+    {
+        return (new Processor())->processConfiguration(new Configuration(), [$config]);
+    }
+
+    private function load(array $config, array $bundles = []): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', $bundles);
+        (new JMSI18nRoutingExtension())->load([$config], $container);
+
+        return $container;
     }
 }

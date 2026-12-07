@@ -7,6 +7,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Route;
 
+/**
+ * @coversNothing
+ */
 class DefaultRouteExclusionStrategyTest extends TestCase
 {
     #[DataProvider('routes')]

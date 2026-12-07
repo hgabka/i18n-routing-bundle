@@ -10,29 +10,11 @@ use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
+/**
+ * @coversNothing
+ */
 class I18nLoaderTest extends TestCase
 {
-    private function loader(array $patternsByRoute): I18nLoader
-    {
-        $strategy = new class($patternsByRoute) implements PatternGenerationStrategyInterface {
-            public function __construct(private array $patterns)
-            {
-            }
-
-            public function generateI18nPatterns($routeName, Route $route)
-            {
-                return $this->patterns[$routeName] ?? [];
-            }
-
-            public function addResources(RouteCollection $i18nCollection)
-            {
-                $i18nCollection->addResource(new FileResource(__FILE__));
-            }
-        };
-
-        return new I18nLoader(new DefaultRouteExclusionStrategy(), $strategy);
-    }
-
     public function testTranslatedRoutesAreExpandedPerLocale(): void
     {
         $collection = new RouteCollection();
@@ -79,5 +61,26 @@ class I18nLoaderTest extends TestCase
         $result = $this->loader([])->load($collection);
 
         $this->assertCount(2, $result->getResources());
+    }
+
+    private function loader(array $patternsByRoute): I18nLoader
+    {
+        $strategy = new class($patternsByRoute) implements PatternGenerationStrategyInterface {
+            public function __construct(private array $patterns)
+            {
+            }
+
+            public function generateI18nPatterns($routeName, Route $route)
+            {
+                return $this->patterns[$routeName] ?? [];
+            }
+
+            public function addResources(RouteCollection $i18nCollection): void
+            {
+                $i18nCollection->addResource(new FileResource(__FILE__));
+            }
+        };
+
+        return new I18nLoader(new DefaultRouteExclusionStrategy(), $strategy);
     }
 }

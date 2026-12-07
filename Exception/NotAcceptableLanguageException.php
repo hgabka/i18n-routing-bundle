@@ -5,6 +5,7 @@ namespace JMS\I18nRoutingBundle\Exception;
 class NotAcceptableLanguageException extends NotAcceptableException
 {
     private $requestedLanguage;
+
     private $availableLanguages;
 
     public function __construct($requestedLanguage, array $availableLanguages)

@@ -15,6 +15,7 @@ class I18nLoader
     public const ROUTING_PREFIX = '__RG__';
 
     private $routeExclusionStrategy;
+
     private $patternGenerationStrategy;
 
     public function __construct(RouteExclusionStrategyInterface $routeExclusionStrategy, PatternGenerationStrategyInterface $patternGenerationStrategy)

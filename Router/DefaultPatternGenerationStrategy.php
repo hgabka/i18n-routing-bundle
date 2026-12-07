@@ -21,10 +21,15 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
     public const STRATEGY_CUSTOM = 'custom';
 
     private $strategy;
+
     private $translator;
+
     private $translationDomain;
+
     private $locales;
+
     private $cacheDir;
+
     private $defaultLocale;
 
     public function __construct($strategy, TranslatorInterface $translator, array $locales, $cacheDir, $translationDomain = 'routes', $defaultLocale = 'en')
@@ -81,7 +86,7 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
     /**
      * {@inheritDoc}
      */
-    public function addResources(RouteCollection $i18nCollection)
+    public function addResources(RouteCollection $i18nCollection): void
     {
         foreach ($this->locales as $locale) {
             if (file_exists($metadata = $this->cacheDir . '/translations/catalogue.' . $locale . '.php.meta')) {

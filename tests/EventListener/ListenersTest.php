@@ -6,6 +6,7 @@ use JMS\I18nRoutingBundle\EventListener\CookieSettingListener;
 use JMS\I18nRoutingBundle\EventListener\LocaleChoosingListener;
 use JMS\I18nRoutingBundle\Router\DefaultLocaleResolver;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,19 +15,13 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
+use Throwable;
 
+/**
+ * @coversNothing
+ */
 class ListenersTest extends TestCase
 {
-    private function responseEvent(Request $request, Response $response, int $type = HttpKernelInterface::MAIN_REQUEST): ResponseEvent
-    {
-        return new ResponseEvent($this->createStub(HttpKernelInterface::class), $request, $type, $response);
-    }
-
-    private function cookieListener(): CookieSettingListener
-    {
-        return new CookieSettingListener('hl', 3600, '/', 'example.com', true, true);
-    }
-
     public function testCookieIsSetWhenMissing(): void
     {
         $request = Request::create('/');
@@ -71,16 +66,6 @@ class ListenersTest extends TestCase
         $this->assertCount(1, $redirect->headers->getCookies());
     }
 
-    private function exceptionEvent(Request $request, \Throwable $exception, int $type = HttpKernelInterface::MAIN_REQUEST): ExceptionEvent
-    {
-        return new ExceptionEvent($this->createStub(HttpKernelInterface::class), $request, $type, $exception);
-    }
-
-    private function homepageNotFound(): NotFoundHttpException
-    {
-        return new NotFoundHttpException('nope', new ResourceNotFoundException());
-    }
-
     public function testRootRequestIsRedirectedToTheResolvedLocale(): void
     {
         $listener = new LocaleChoosingListener('en', ['en', 'de'], new DefaultLocaleResolver('hl'));
@@ -110,12 +95,32 @@ class ListenersTest extends TestCase
         $events = [
             $this->exceptionEvent(Request::create('/contact'), $this->homepageNotFound()),
             $this->exceptionEvent(Request::create('/'), new NotFoundHttpException('plain')),
-            $this->exceptionEvent(Request::create('/'), new \RuntimeException('boom')),
+            $this->exceptionEvent(Request::create('/'), new RuntimeException('boom')),
             $this->exceptionEvent(Request::create('/'), $this->homepageNotFound(), HttpKernelInterface::SUB_REQUEST),
         ];
         foreach ($events as $event) {
             $listener->onKernelException($event);
             $this->assertNull($event->getResponse());
         }
+    }
+
+    private function responseEvent(Request $request, Response $response, int $type = HttpKernelInterface::MAIN_REQUEST): ResponseEvent
+    {
+        return new ResponseEvent($this->createStub(HttpKernelInterface::class), $request, $type, $response);
+    }
+
+    private function cookieListener(): CookieSettingListener
+    {
+        return new CookieSettingListener('hl', 3600, '/', 'example.com', true, true);
+    }
+
+    private function exceptionEvent(Request $request, Throwable $exception, int $type = HttpKernelInterface::MAIN_REQUEST): ExceptionEvent
+    {
+        return new ExceptionEvent($this->createStub(HttpKernelInterface::class), $request, $type, $exception);
+    }
+
+    private function homepageNotFound(): NotFoundHttpException
+    {
+        return new NotFoundHttpException('nope', new ResourceNotFoundException());
     }
 }

@@ -22,49 +22,11 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
 
+/**
+ * @coversNothing
+ */
 class I18nRouterTest extends TestCase
 {
-    private function router(string $strategy = 'custom', array $hostMap = [], ?Request $request = null, bool $redirectToHost = true, ?RequestContext $context = null): I18nRouter
-    {
-        $translator = new Translator('en');
-        $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', ['contact' => '/kontakt'], 'de', 'routes');
-
-        $collection = new RouteCollection();
-        $collection->add('contact', new Route('/contact', ['_controller' => 'contact']));
-        $collection->add('about', new Route('/about', ['_controller' => 'about']));
-        $collection->add('_internal', new Route('/_internal', ['_controller' => 'internal']));
-
-        $context ??= new RequestContext();
-        $inner = $this->createStub(RouterInterface::class);
-        $inner->method('getContext')->willReturn($context);
-        $inner->method('getRouteCollection')->willReturn($collection);
-
-        $locales = ['en', 'de'];
-        $loader = new I18nLoader(
-            new DefaultRouteExclusionStrategy(),
-            new DefaultPatternGenerationStrategy($strategy, $translator, $locales, sys_get_temp_dir() . '/none', 'routes', 'en')
-        );
-
-        $requests = new RequestStack();
-        if ($request) {
-            $requests->push($request);
-        }
-        $container = new Container(new ParameterBag(['jms_i18n_routing.locales' => $locales]));
-        $container->set('jms_i18n_routing.loader', $loader);
-        $container->set('request_stack', $requests);
-
-        $router = new I18nRouter($inner, $container);
-        $router->setI18nLoaderId('jms_i18n_routing.loader');
-        $router->setLocaleResolver(new DefaultLocaleResolver('hl', array_flip($hostMap)));
-        $router->setDefaultLocale('en');
-        $router->setHostMap($hostMap);
-        $router->setRedirectToHost($redirectToHost);
-        $router->setContext($context);
-
-        return $router;
-    }
-
     public function testRouteCollectionIsTheI18nExpandedOne(): void
     {
         $router = $this->router();
@@ -227,7 +189,7 @@ class I18nRouterTest extends TestCase
     {
         $this->assertSame([], $this->router()->warmUp(sys_get_temp_dir()));
 
-        $inner = new class() implements RouterInterface, WarmableInterface {
+        $inner = new class implements RouterInterface, WarmableInterface {
             public function warmUp(string $cacheDir, ?string $buildDir = null): array
             {
                 return ['warmed:' . $cacheDir];
@@ -259,5 +221,46 @@ class I18nRouterTest extends TestCase
         };
 
         $this->assertSame(['warmed:/cache'], (new I18nRouter($inner, new Container()))->warmUp('/cache'));
+    }
+
+    private function router(string $strategy = 'custom', array $hostMap = [], ?Request $request = null, bool $redirectToHost = true, ?RequestContext $context = null): I18nRouter
+    {
+        $translator = new Translator('en');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['contact' => '/kontakt'], 'de', 'routes');
+
+        $collection = new RouteCollection();
+        $collection->add('contact', new Route('/contact', ['_controller' => 'contact']));
+        $collection->add('about', new Route('/about', ['_controller' => 'about']));
+        $collection->add('_internal', new Route('/_internal', ['_controller' => 'internal']));
+
+        $context ??= new RequestContext();
+        $inner = $this->createStub(RouterInterface::class);
+        $inner->method('getContext')->willReturn($context);
+        $inner->method('getRouteCollection')->willReturn($collection);
+
+        $locales = ['en', 'de'];
+        $loader = new I18nLoader(
+            new DefaultRouteExclusionStrategy(),
+            new DefaultPatternGenerationStrategy($strategy, $translator, $locales, sys_get_temp_dir() . '/none', 'routes', 'en')
+        );
+
+        $requests = new RequestStack();
+        if ($request) {
+            $requests->push($request);
+        }
+        $container = new Container(new ParameterBag(['jms_i18n_routing.locales' => $locales]));
+        $container->set('jms_i18n_routing.loader', $loader);
+        $container->set('request_stack', $requests);
+
+        $router = new I18nRouter($inner, $container);
+        $router->setI18nLoaderId('jms_i18n_routing.loader');
+        $router->setLocaleResolver(new DefaultLocaleResolver('hl', array_flip($hostMap)));
+        $router->setDefaultLocale('en');
+        $router->setHostMap($hostMap);
+        $router->setRedirectToHost($redirectToHost);
+        $router->setContext($context);
+
+        return $router;
     }
 }

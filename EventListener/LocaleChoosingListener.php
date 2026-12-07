@@ -22,7 +22,9 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 class LocaleChoosingListener
 {
     private $defaultLocale;
+
     private $locales;
+
     private $localeResolver;
 
     public function __construct($defaultLocale, array $locales, LocaleResolverInterface $localeResolver)
@@ -32,7 +34,7 @@ class LocaleChoosingListener
         $this->localeResolver = $localeResolver;
     }
 
-    public function onKernelException(ExceptionEvent $event)
+    public function onKernelException(ExceptionEvent $event): void
     {
         if (HttpKernelInterface::MAIN_REQUEST !== $event->getRequestType()) {
             return;

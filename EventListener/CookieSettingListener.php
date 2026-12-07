@@ -17,10 +17,15 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 class CookieSettingListener
 {
     private $cookieName;
+
     private $cookieLifetime;
+
     private $cookiePath;
+
     private $cookieDomain;
+
     private $cookieSecure;
+
     private $cookieHttponly;
 
     public function __construct($cookieName, $cookieLifetime, $cookiePath, $cookieDomain, $cookieSecure, $cookieHttponly)
@@ -33,7 +38,7 @@ class CookieSettingListener
         $this->cookieHttponly = $cookieHttponly;
     }
 
-    public function onKernelResponse(ResponseEvent $event)
+    public function onKernelResponse(ResponseEvent $event): void
     {
         // Check if the current response contains an error. If it does, do not set the cookie as the Locale may not be properly set
         if (HttpKernelInterface::MAIN_REQUEST !== $event->getRequestType() || !($event->getResponse()->isSuccessful() || $event->getResponse()->isRedirection())) {

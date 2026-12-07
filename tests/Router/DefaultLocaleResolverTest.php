@@ -8,21 +8,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
+/**
+ * @coversNothing
+ */
 class DefaultLocaleResolverTest extends TestCase
 {
-    private function request(string $uri = '/', array $query = [], array $cookies = []): Request
-    {
-        $request = Request::create($uri, 'GET', $query, $cookies);
-        $request->headers->remove('Accept-Language'); // Request::create() adds a default one
-
-        return $request;
-    }
-
-    private function resolver(array $hostMap = []): DefaultLocaleResolver
-    {
-        return new DefaultLocaleResolver('hl', $hostMap);
-    }
-
     public function testNothingToGoOnReturnsNull(): void
     {
         $this->assertNull($this->resolver()->resolveLocale($this->request(), ['en', 'de']));
@@ -80,5 +70,18 @@ class DefaultLocaleResolverTest extends TestCase
         $request->headers->set('Accept-Language', 'fr, es');
 
         $this->assertNull($this->resolver()->resolveLocale($request, ['en', 'de']));
+    }
+
+    private function request(string $uri = '/', array $query = [], array $cookies = []): Request
+    {
+        $request = Request::create($uri, 'GET', $query, $cookies);
+        $request->headers->remove('Accept-Language'); // Request::create() adds a default one
+
+        return $request;
+    }
+
+    private function resolver(array $hostMap = []): DefaultLocaleResolver
+    {
+        return new DefaultLocaleResolver('hl', $hostMap);
     }
 }

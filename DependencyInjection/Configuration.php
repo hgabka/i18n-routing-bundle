@@ -2,6 +2,7 @@
 
 namespace JMS\I18nRoutingBundle\DependencyInjection;
 
+use Exception;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -17,7 +18,7 @@ final class Configuration implements ConfigurationInterface
             ->fixXmlConfig('host')
                 ->validate()
                     ->always()
-                    ->then(function ($v) {
+                    ->then(static function ($v) {
                         if ($v['hosts']) {
                             foreach ($v['locales'] as $locale) {
                                 if (!isset($v['hosts'][$locale])) {
@@ -41,7 +42,7 @@ final class Configuration implements ConfigurationInterface
                 ->end()
                 ->beforeNormalization()
                     ->always()
-                    ->then(function ($v) {
+                    ->then(static function ($v) {
                         if (isset($v['use_cookie'])) {
                             $v['cookie']['enabled'] = $v['use_cookie'];
                             unset($v['use_cookie']);
@@ -55,7 +56,7 @@ final class Configuration implements ConfigurationInterface
                     ->arrayNode('locales')
                         ->beforeNormalization()
                             ->ifString()
-                            ->then(function ($v) { return preg_split('/\s*,\s*/', $v); })
+                            ->then(static function ($v) { return preg_split('/\s*,\s*/', $v); })
                         ->end()
                         ->requiresAtLeastOneElement()
                         ->prototype('scalar')->end()
@@ -73,9 +74,9 @@ final class Configuration implements ConfigurationInterface
                     ->arrayNode('hosts')
                         ->validate()
                             ->always()
-                            ->then(function ($v) {
+                            ->then(static function ($v) {
                                 if (count($v) !== count(array_flip($v))) {
-                                    throw new \Exception('Every locale must map to a different host. You cannot have multiple locales map to the same host.');
+                                    throw new Exception('Every locale must map to a different host. You cannot have multiple locales map to the same host.');
                                 }
 
                                 return $v;

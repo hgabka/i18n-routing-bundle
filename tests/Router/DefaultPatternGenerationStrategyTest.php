@@ -9,6 +9,9 @@ use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
 
+/**
+ * @coversNothing
+ */
 class DefaultPatternGenerationStrategyTest extends TestCase
 {
     private string $cacheDir;
@@ -16,7 +19,7 @@ class DefaultPatternGenerationStrategyTest extends TestCase
     protected function setUp(): void
     {
         $this->cacheDir = sys_get_temp_dir() . '/hg_i18n_' . bin2hex(random_bytes(4));
-        mkdir($this->cacheDir . '/translations', 0777, true);
+        mkdir($this->cacheDir . '/translations', 0o777, true);
     }
 
     protected function tearDown(): void
@@ -26,21 +29,6 @@ class DefaultPatternGenerationStrategyTest extends TestCase
         }
         @rmdir($this->cacheDir . '/translations');
         @rmdir($this->cacheDir);
-    }
-
-    private function translator(): Translator
-    {
-        $translator = new Translator('en');
-        $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', ['contact' => '/kontakt'], 'de', 'routes');
-        $translator->addResource('array', ['contact' => '/kapcsolat'], 'hu', 'routes');
-
-        return $translator;
-    }
-
-    private function strategy(string $strategy, array $locales = ['en', 'de', 'hu'], string $default = 'en'): DefaultPatternGenerationStrategy
-    {
-        return new DefaultPatternGenerationStrategy($strategy, $this->translator(), $locales, $this->cacheDir, 'routes', $default);
     }
 
     public function testCustomStrategyOnlyUsesTranslatedPatterns(): void
@@ -98,5 +86,20 @@ class DefaultPatternGenerationStrategyTest extends TestCase
         $this->strategy('custom')->addResources($collection);
 
         $this->assertSame([], $collection->getResources());
+    }
+
+    private function translator(): Translator
+    {
+        $translator = new Translator('en');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', ['contact' => '/kontakt'], 'de', 'routes');
+        $translator->addResource('array', ['contact' => '/kapcsolat'], 'hu', 'routes');
+
+        return $translator;
+    }
+
+    private function strategy(string $strategy, array $locales = ['en', 'de', 'hu'], string $default = 'en'): DefaultPatternGenerationStrategy
+    {
+        return new DefaultPatternGenerationStrategy($strategy, $this->translator(), $locales, $this->cacheDir, 'routes', $default);
     }
 }
