@@ -22,5 +22,5 @@ interface LocaleResolverInterface
      * @return null|string may return null if no suitable locale is found, may also
      *                     return a locale which is not available for the matched route
      */
-    public function resolveLocale(Request $request, array $availableLocales);
+    public function resolveLocale(Request $request, array $availableLocales): ?string;
 }

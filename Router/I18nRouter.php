@@ -59,7 +59,7 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
      *
      * @param bool $bool
      */
-    public function setRedirectToHost($bool): void
+    public function setRedirectToHost(bool $bool): void
     {
         $this->redirectToHost = (bool) $bool;
     }
@@ -129,25 +129,20 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         $needsHost = self::NETWORK_PATH === $referenceType || self::ABSOLUTE_URL === $referenceType;
 
         // if an absolute or network URL is requested, we set the correct host
-        if ($needsHost && $this->hostMap) {
-            $currentHost = $context->getHost();
-            $context->setHost($this->hostMap[$locale]);
+        $currentHost = $context->getHost();
+        $hostChanged = $needsHost && $this->hostMap;
+        if ($hostChanged) {
+            $context->setHost($this->hostMap[$locale] ?? $currentHost);
         }
 
         try {
-            $url = $this->getGenerator()->generate($locale . I18nLoader::ROUTING_PREFIX . $name, $parameters, $referenceType);
-
-            if ($needsHost && $this->hostMap) {
-                $context->setHost($currentHost);
-            }
-
-            return $url;
-        } catch (RouteNotFoundException $ex) {
-            if ($needsHost && $this->hostMap) {
-                $context->setHost($currentHost);
-            }
-
+            return $this->getGenerator()->generate($locale . I18nLoader::ROUTING_PREFIX . $name, $parameters, $referenceType);
+        } catch (RouteNotFoundException) {
             // fallback to default behavior
+        } finally {
+            if ($hostChanged) {
+                $context->setHost($currentHost);
+            }
         }
 
         // use the default behavior if no localized route exists

@@ -21,7 +21,7 @@ interface PatternGenerationStrategyInterface
      *
      * @return array<string, array<string>> an array mapping the pattern to an array of locales
      */
-    public function generateI18nPatterns($routeName, Route $route);
+    public function generateI18nPatterns(string $routeName, Route $route): array;
 
     /**
      * You may add possible resources to the i18n collection.
@@ -30,5 +30,5 @@ interface PatternGenerationStrategyInterface
      *
      * @param RouteCollection $i18nRouteCollection
      */
-    public function addResources(RouteCollection $i18nRouteCollection);
+    public function addResources(RouteCollection $i18nRouteCollection): void;
 }

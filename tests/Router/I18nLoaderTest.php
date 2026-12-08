@@ -70,7 +70,7 @@ class I18nLoaderTest extends TestCase
             {
             }
 
-            public function generateI18nPatterns($routeName, Route $route)
+            public function generateI18nPatterns(string $routeName, Route $route): array
             {
                 return $this->patterns[$routeName] ?? [];
             }

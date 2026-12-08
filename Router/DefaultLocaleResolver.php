@@ -19,32 +19,24 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class DefaultLocaleResolver implements LocaleResolverInterface
 {
-    private $cookieName;
-
-    private $hostMap;
-
-    public function __construct($cookieName, array $hostMap = [])
+    public function __construct(private readonly string $cookieName, private readonly array $hostMap = [])
     {
-        $this->cookieName = $cookieName;
-        $this->hostMap = $hostMap;
     }
 
     /**
      * {@inheritDoc}
      */
-    public function resolveLocale(Request $request, array $availableLocales)
+    public function resolveLocale(Request $request, array $availableLocales): ?string
     {
         if ($this->hostMap && isset($this->hostMap[$host = $request->getHost()])) {
             return $this->hostMap[$host];
         }
 
         // if a locale has been specifically set as a query parameter, use it
-        if ($request->query->has('hl')) {
-            $hostLanguage = $request->query->get('hl');
-
-            if (preg_match('#^[a-z]{2}(?:_[a-z]{2})?$#i', $hostLanguage)) {
-                return $hostLanguage;
-            }
+        // (the raw value: a hostile ?hl[]=x must be ignored, the typed getter would answer it with a 400)
+        $hostLanguage = $request->query->all()['hl'] ?? null;
+        if (is_string($hostLanguage) && preg_match('#^[a-z]{2}(?:_[a-z]{2})?$#i', $hostLanguage)) {
+            return $hostLanguage;
         }
 
         // check if a session exists, and if it contains a locale
@@ -59,7 +51,7 @@ class DefaultLocaleResolver implements LocaleResolverInterface
         if ($request->cookies->has($this->cookieName)) {
             $hostLanguage = $request->cookies->get($this->cookieName);
 
-            if (preg_match('#^[a-z]{2}(?:_[a-z]{2})?$#i', $hostLanguage)) {
+            if (is_string($hostLanguage) && preg_match('#^[a-z]{2}(?:_[a-z]{2})?$#i', $hostLanguage)) {
                 return $hostLanguage;
             }
         }

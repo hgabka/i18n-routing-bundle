@@ -39,6 +39,12 @@ class DefaultLocaleResolverTest extends TestCase
         $this->assertNull($this->resolver()->resolveLocale($this->request('/?hl=../../etc'), ['en', 'de']));
     }
 
+    public function testAnArrayQueryParameterIsIgnoredInsteadOfFailing(): void
+    {
+        // /?hl[]=de reaches the resolver as an array
+        $this->assertNull($this->resolver()->resolveLocale($this->request('/?hl[]=de'), ['en', 'de']));
+    }
+
     public function testSessionLocaleIsUsedBeforeCookie(): void
     {
         $request = Request::create('/', 'GET', [], ['hl' => 'en', 'PHPSESSID' => 'x']);

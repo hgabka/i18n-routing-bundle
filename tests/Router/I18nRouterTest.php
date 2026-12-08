@@ -79,6 +79,28 @@ class I18nRouterTest extends TestCase
         $this->assertSame('example.com', $context->getHost());
     }
 
+    public function testTheHostIsRestoredWhenTheLocalizedRouteDoesNotExist(): void
+    {
+        $context = new RequestContext('', 'GET', 'example.com');
+        $context->setParameter('_locale', 'en');
+        $router = $this->router('custom', ['en' => 'example.com', 'de' => 'example.de'], null, true, $context);
+
+        // the host is switched for the locale, the generation falls back to the plain route, the host has to come back
+        $this->assertSame('http://example.com/_internal?_locale=de', $router->generate('_internal', ['_locale' => 'de'], I18nRouter::ABSOLUTE_URL));
+        $this->assertSame('example.com', $context->getHost());
+    }
+
+    public function testALocaleWithoutAHostMapEntryKeepsTheCurrentHost(): void
+    {
+        $context = new RequestContext('', 'GET', 'example.com');
+        $context->setParameter('_locale', 'en');
+        $router = $this->router('custom', ['en' => 'example.com'], null, true, $context);
+
+        $this->assertSame('example.com', $context->getHost());
+        $this->assertStringStartsWith('http://example.com/', $router->generate('contact', ['_locale' => 'de'], I18nRouter::ABSOLUTE_URL));
+        $this->assertSame('example.com', $context->getHost());
+    }
+
     public function testMatchSetsLocaleAndStripsTheInternalPrefixFromTheRouteName(): void
     {
         $router = $this->router();
