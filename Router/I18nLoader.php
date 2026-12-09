@@ -2,7 +2,6 @@
 
 namespace JMS\I18nRoutingBundle\Router;
 
-use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
 /**
@@ -12,19 +11,13 @@ use Symfony\Component\Routing\RouteCollection;
  */
 class I18nLoader
 {
-    public const ROUTING_PREFIX = '__RG__';
+    public const string ROUTING_PREFIX = '__RG__';
 
-    private $routeExclusionStrategy;
-
-    private $patternGenerationStrategy;
-
-    public function __construct(RouteExclusionStrategyInterface $routeExclusionStrategy, PatternGenerationStrategyInterface $patternGenerationStrategy)
+    public function __construct(private readonly RouteExclusionStrategyInterface $routeExclusionStrategy, private readonly PatternGenerationStrategyInterface $patternGenerationStrategy)
     {
-        $this->routeExclusionStrategy = $routeExclusionStrategy;
-        $this->patternGenerationStrategy = $patternGenerationStrategy;
     }
 
-    public function load(RouteCollection $collection)
+    public function load(RouteCollection $collection): RouteCollection
     {
         $i18nCollection = new RouteCollection();
         foreach ($collection->getResources() as $resource) {

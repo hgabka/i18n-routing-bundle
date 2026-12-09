@@ -19,5 +19,5 @@ interface RouteExclusionStrategyInterface
      *
      * @return bool
      */
-    public function shouldExcludeRoute($routeName, Route $route);
+    public function shouldExcludeRoute(string $routeName, Route $route): bool;
 }

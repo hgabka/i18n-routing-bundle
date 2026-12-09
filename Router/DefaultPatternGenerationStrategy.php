@@ -4,7 +4,6 @@ namespace JMS\I18nRoutingBundle\Router;
 
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
-use Symfony\Component\Translation\LoggingTranslator;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -16,56 +15,35 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInterface
 {
-    public const STRATEGY_PREFIX = 'prefix';
-    public const STRATEGY_PREFIX_EXCEPT_DEFAULT = 'prefix_except_default';
-    public const STRATEGY_CUSTOM = 'custom';
+    public const string STRATEGY_PREFIX = 'prefix';
+    public const string STRATEGY_PREFIX_EXCEPT_DEFAULT = 'prefix_except_default';
+    public const string STRATEGY_CUSTOM = 'custom';
 
-    private $strategy;
-
-    private $translator;
-
-    private $translationDomain;
-
-    private $locales;
-
-    private $cacheDir;
-
-    private $defaultLocale;
-
-    public function __construct($strategy, TranslatorInterface $translator, array $locales, $cacheDir, $translationDomain = 'routes', $defaultLocale = 'en')
-    {
-        $this->strategy = $strategy;
-        $this->translator = $translator;
-        $this->translationDomain = $translationDomain;
-        $this->locales = $locales;
-        $this->cacheDir = $cacheDir;
-        $this->defaultLocale = $defaultLocale;
+    /**
+     * @param array<int, string> $locales
+     */
+    public function __construct(
+        private readonly string $strategy,
+        private readonly TranslatorInterface&TranslatorBagInterface $translator,
+        private readonly array $locales,
+        private readonly string $cacheDir,
+        private readonly string $translationDomain = 'routes',
+        private readonly string $defaultLocale = 'en',
+    ) {
     }
 
     /**
      * {@inheritDoc}
      */
-    public function generateI18nPatterns($routeName, Route $route)
+    public function generateI18nPatterns(string $routeName, Route $route): array
     {
         $patterns = [];
         foreach ($route->getOption('i18n_locales') ?: $this->locales as $locale) {
-            // Check if translation exists in the translation catalogue to avoid errors being logged by
-            // the new LoggingTranslator of Symfony 2.6. However, the LoggingTranslator did not implement
-            // the interface until Symfony 2.6.5, so an extra check is needed.
-            if ($this->translator instanceof TranslatorBagInterface || $this->translator instanceof LoggingTranslator) {
-                // Check if route is translated.
-                if (!$this->translator->getCatalogue($locale)->has($routeName, $this->translationDomain)) {
-                    // No translation found.
-                    $i18nPattern = $route->getPath();
-                } else {
-                    // Get translation.
-                    $i18nPattern = $this->translator->trans($routeName, [], $this->translationDomain, $locale);
-                }
+            // Check if the route is translated in the catalogue (translating a missing route would be logged as an error).
+            if (!$this->translator->getCatalogue($locale)->has($routeName, $this->translationDomain)) {
+                $i18nPattern = $route->getPath();
             } else {
-                // if no translation exists, we use the current pattern
-                if ($routeName === $i18nPattern = $this->translator->trans($routeName, [], $this->translationDomain, $locale)) {
-                    $i18nPattern = $route->getPath();
-                }
+                $i18nPattern = $this->translator->trans($routeName, [], $this->translationDomain, $locale);
             }
 
             // prefix with locale if requested

@@ -16,26 +16,14 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  */
 class CookieSettingListener
 {
-    private $cookieName;
-
-    private $cookieLifetime;
-
-    private $cookiePath;
-
-    private $cookieDomain;
-
-    private $cookieSecure;
-
-    private $cookieHttponly;
-
-    public function __construct($cookieName, $cookieLifetime, $cookiePath, $cookieDomain, $cookieSecure, $cookieHttponly)
-    {
-        $this->cookieName = $cookieName;
-        $this->cookieLifetime = $cookieLifetime;
-        $this->cookiePath = $cookiePath;
-        $this->cookieDomain = $cookieDomain;
-        $this->cookieSecure = $cookieSecure;
-        $this->cookieHttponly = $cookieHttponly;
+    public function __construct(
+        private readonly string $cookieName,
+        private readonly int|string $cookieLifetime,
+        private readonly ?string $cookiePath,
+        private readonly ?string $cookieDomain,
+        private readonly bool $cookieSecure,
+        private readonly bool $cookieHttponly,
+    ) {
     }
 
     public function onKernelResponse(ResponseEvent $event): void
@@ -49,7 +37,7 @@ class CookieSettingListener
 
         if (!$request->cookies->has($this->cookieName)
                 || $request->cookies->get($this->cookieName) !== $request->getLocale()) {
-            $event->getResponse()->headers->setCookie(new Cookie($this->cookieName, $request->getLocale(), time() + $this->cookieLifetime, $this->cookiePath, $this->cookieDomain, $this->cookieSecure, $this->cookieHttponly));
+            $event->getResponse()->headers->setCookie(new Cookie($this->cookieName, $request->getLocale(), time() + (int) $this->cookieLifetime, $this->cookiePath, $this->cookieDomain, $this->cookieSecure, $this->cookieHttponly));
         }
     }
 }
