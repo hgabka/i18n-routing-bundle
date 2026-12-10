@@ -17,7 +17,7 @@ interface LocaleResolverInterface
     /**
      * Resolves the locale in case a route is available for multiple locales.
      *
-     * @param array $availableLocales
+     * @param array<string> $availableLocales
      *
      * @return null|string may return null if no suitable locale is found, may also
      *                     return a locale which is not available for the matched route

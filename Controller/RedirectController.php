@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RedirectController
 {
-    public function redirectAction(Request $request, $path, $host = null, $permanent = false, $scheme = null, $httpPort = 80, $httpsPort = 443)
+    public function redirectAction(Request $request, ?string $path, ?string $host = null, bool $permanent = false, ?string $scheme = null, int $httpPort = 80, int $httpsPort = 443): Response
     {
         if (!$path) {
             return new Response(null, 410);

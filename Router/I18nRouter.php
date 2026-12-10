@@ -3,8 +3,10 @@
 namespace JMS\I18nRoutingBundle\Router;
 
 use JMS\I18nRoutingBundle\Exception\NotAcceptableLanguageException;
+use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\CacheWarmer\WarmableInterface;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -25,7 +27,8 @@ use Symfony\Component\Routing\RouterInterface;
  */
 class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableInterface
 {
-    private ?array $hostMap = [];
+    /** @var array<string, string> */
+    private array $hostMap = [];
 
     private ?string $i18nLoaderId = null;
 
@@ -61,13 +64,13 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
      */
     public function setRedirectToHost(bool $bool): void
     {
-        $this->redirectToHost = (bool) $bool;
+        $this->redirectToHost = $bool;
     }
 
     /**
      * Sets the host map to use.
      *
-     * @param array $hostMap a map of locales to hosts
+     * @param array<string, string> $hostMap a map of locales to hosts
      */
     public function setHostMap(array $hostMap): void
     {
@@ -107,6 +110,9 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return [];
     }
 
+    /**
+     * @param array<string, mixed> $parameters
+     */
     public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
     {
         $context = $this->getContext();
@@ -149,6 +155,9 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return $this->getGenerator()->generate($name, $parameters, $referenceType);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function match(string $pathinfo): array
     {
         return $this->matchI18n($this->getMatcher()->match($pathinfo), $pathinfo);
@@ -158,7 +167,12 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
     {
         $collection = $this->innerRouter->getRouteCollection();
 
-        return $this->container->get($this->i18nLoaderId)->load($collection);
+        $loader = $this->container->get($this->i18nLoaderId);
+        if (!$loader instanceof I18nLoader) {
+            throw new LogicException(sprintf('The service "%s" must be an instance of "%s".', $this->i18nLoaderId, I18nLoader::class));
+        }
+
+        return $loader->load($collection);
     }
 
     public function getOriginalRouteCollection(): RouteCollection
@@ -166,6 +180,9 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return $this->innerRouter->getRouteCollection();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function matchRequest(Request $request): array
     {
         return $this->matchI18n($this->getMatcher()->matchRequest($request), $request->getPathInfo());
@@ -181,12 +198,13 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return $this->generator ??= new UrlGenerator($this->getRouteCollection(), $this->context);
     }
 
-    private function matchI18n(array $params, $url)
+    /**
+     * @param array<string, mixed> $params
+     *
+     * @return array<string, mixed>
+     */
+    private function matchI18n(array $params, string $url): array
     {
-        if (false === $params) {
-            return false;
-        }
-
         $request = $this->getRequest();
 
         if (isset($params['_locales'])) {
@@ -267,12 +285,11 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
 
         // if we have no locale set on the route, we try to set one according to the localeResolver
         // if we don't do this all _internal routes will have the default locale on first request
+        /** @var array<string> $locales */
+        $locales = $this->container->getParameter('jms_i18n_routing.locales');
         if (!isset($params['_locale'])
                 && null !== $request
-                && $locale = $this->localeResolver->resolveLocale(
-                    $request,
-                    $this->container->getParameter('jms_i18n_routing.locales')
-                )) {
+                && $locale = $this->localeResolver->resolveLocale($request, $locales)) {
             $params['_locale'] = $locale;
         }
 
@@ -286,7 +303,10 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
     {
         $request = null;
         if ($this->container->has('request_stack')) {
-            $request = $this->container->get('request_stack')->getCurrentRequest();
+            $requestStack = $this->container->get('request_stack');
+            if ($requestStack instanceof RequestStack) {
+                $request = $requestStack->getCurrentRequest();
+            }
         }
 
         return $request;

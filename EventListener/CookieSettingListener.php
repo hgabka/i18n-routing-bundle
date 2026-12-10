@@ -14,15 +14,15 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class CookieSettingListener
+readonly class CookieSettingListener
 {
     public function __construct(
-        private readonly string $cookieName,
-        private readonly int|string $cookieLifetime,
-        private readonly ?string $cookiePath,
-        private readonly ?string $cookieDomain,
-        private readonly bool $cookieSecure,
-        private readonly bool $cookieHttponly,
+        private string $cookieName,
+        private int|string $cookieLifetime,
+        private ?string $cookiePath,
+        private ?string $cookieDomain,
+        private bool $cookieSecure,
+        private bool $cookieHttponly,
     ) {
     }
 
