@@ -22,7 +22,7 @@ class RouteTranslationExtractor implements ExtractorInterface
         $this->domain = $domain;
     }
 
-    public function extract()
+    public function extract(): MessageCatalogue
     {
         $catalogue = new MessageCatalogue();
 

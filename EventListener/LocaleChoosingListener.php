@@ -19,15 +19,15 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class LocaleChoosingListener
+readonly class LocaleChoosingListener
 {
     /**
-     * @param array<int, string> $locales
+     * @param array<string> $locales
      */
     public function __construct(
-        private readonly string $defaultLocale,
-        private readonly array $locales,
-        private readonly LocaleResolverInterface $localeResolver,
+        private string $defaultLocale,
+        private array $locales,
+        private LocaleResolverInterface $localeResolver,
     ) {
     }
 

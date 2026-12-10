@@ -28,7 +28,7 @@ interface PatternGenerationStrategyInterface
      *
      * This may for example be translation resources.
      *
-     * @param RouteCollection $i18nRouteCollection
+     * @param RouteCollection $i18nCollection
      */
-    public function addResources(RouteCollection $i18nRouteCollection): void;
+    public function addResources(RouteCollection $i18nCollection): void;
 }

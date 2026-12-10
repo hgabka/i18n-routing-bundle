@@ -17,9 +17,12 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class DefaultLocaleResolver implements LocaleResolverInterface
+readonly class DefaultLocaleResolver implements LocaleResolverInterface
 {
-    public function __construct(private readonly string $cookieName, private readonly array $hostMap = [])
+    /**
+     * @param array<string, string> $hostMap
+     */
+    public function __construct(private string $cookieName, private readonly array $hostMap = [])
     {
     }
 

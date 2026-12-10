@@ -2,6 +2,7 @@
 
 namespace JMS\I18nRoutingBundle\DependencyInjection;
 
+use Exception;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -14,6 +15,9 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
  */
 class JMSI18nRoutingExtension extends Extension
 {
+    /**
+     * @throws Exception
+     */
     public function load(array $configs, ContainerBuilder $container): void
     {
         $config = $this->processConfiguration(new Configuration(), $configs);
@@ -63,7 +67,7 @@ class JMSI18nRoutingExtension extends Extension
 
         // remove route extractor if JMSTranslationBundle is not enabled to avoid any problems
         $bundles = $container->getParameter('kernel.bundles');
-        if (!isset($bundles['JMSTranslationBundle'])) {
+        if (!is_array($bundles) || !isset($bundles['JMSTranslationBundle'])) {
             $container->removeDefinition('jms_i18n_routing.route_translation_extractor');
         }
     }

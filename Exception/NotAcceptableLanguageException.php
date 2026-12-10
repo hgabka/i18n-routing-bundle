@@ -4,24 +4,23 @@ namespace JMS\I18nRoutingBundle\Exception;
 
 class NotAcceptableLanguageException extends NotAcceptableException
 {
-    private $requestedLanguage;
-
-    private $availableLanguages;
-
-    public function __construct($requestedLanguage, array $availableLanguages)
+    /**
+     * @param list<string> $availableLanguages
+     */
+    public function __construct(private readonly string $requestedLanguage, private readonly array $availableLanguages)
     {
         parent::__construct(sprintf('The requested language "%s" was not available. Available languages: "%s"', $requestedLanguage, implode(', ', $availableLanguages)));
-
-        $this->requestedLanguage = $requestedLanguage;
-        $this->availableLanguages = $availableLanguages;
     }
 
-    public function getRequestedLanguage()
+    public function getRequestedLanguage(): string
     {
         return $this->requestedLanguage;
     }
 
-    public function getAvailableLanguages()
+    /**
+     * @return list<string>
+     */
+    public function getAvailableLanguages(): array
     {
         return $this->availableLanguages;
     }

@@ -67,8 +67,10 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
     public function addResources(RouteCollection $i18nCollection): void
     {
         foreach ($this->locales as $locale) {
-            if (file_exists($metadata = $this->cacheDir . '/translations/catalogue.' . $locale . '.php.meta')) {
-                foreach (unserialize(file_get_contents($metadata)) as $resource) {
+            $metadata = $this->cacheDir . '/translations/catalogue.' . $locale . '.php.meta';
+            $contents = file_exists($metadata) ? file_get_contents($metadata) : false;
+            if (false !== $contents) {
+                foreach (unserialize($contents) as $resource) {
                     $i18nCollection->addResource($resource);
                 }
             }
