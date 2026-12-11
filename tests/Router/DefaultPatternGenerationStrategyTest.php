@@ -4,6 +4,7 @@ namespace JMS\I18nRoutingBundle\Tests\Router;
 
 use JMS\I18nRoutingBundle\Router\DefaultPatternGenerationStrategy;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Translation\Loader\ArrayLoader;
@@ -70,7 +71,7 @@ class DefaultPatternGenerationStrategyTest extends TestCase
 
     public function testResourcesOfCachedCataloguesAreAdded(): void
     {
-        $resource = new \Symfony\Component\Config\Resource\FileResource(__FILE__);
+        $resource = new FileResource(__FILE__);
         file_put_contents($this->cacheDir . '/translations/catalogue.de.php.meta', serialize([$resource]));
 
         $collection = new RouteCollection();
