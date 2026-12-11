@@ -85,3 +85,7 @@ vendor/bin/phpunit
 ## Licenc
 
 Apache-2.0 (az eredeti JMSI18nRoutingBundle licence szerint), lásd: `Resources/meta/LICENSE`.
+
+## 8.10.0
+
+- Kódkarbantartás: PHPStan 5-7. szint hibamentes, importok, `new` zárójelek nélkül.
