@@ -14,7 +14,7 @@ class RedirectControllerTest extends TestCase
 {
     public function testEmptyPathIsGone(): void
     {
-        $response = (new RedirectController())->redirectAction(Request::create('/'), '');
+        $response = new RedirectController()->redirectAction(Request::create('/'), '');
 
         $this->assertSame(410, $response->getStatusCode());
     }
@@ -23,7 +23,7 @@ class RedirectControllerTest extends TestCase
     {
         $request = Request::create('http://example.com/kontakt?a=1&b=2');
 
-        $response = (new RedirectController())->redirectAction($request, '/kontakt', 'example.de', true);
+        $response = new RedirectController()->redirectAction($request, '/kontakt', 'example.de', true);
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertSame('http://example.de/kontakt?a=1&b=2', $response->getTargetUrl());
@@ -32,7 +32,7 @@ class RedirectControllerTest extends TestCase
 
     public function testTemporaryRedirectOnTheSameHostWithExplicitScheme(): void
     {
-        $response = (new RedirectController())->redirectAction(Request::create('http://example.com/x'), '/y', null, false, 'https');
+        $response = new RedirectController()->redirectAction(Request::create('http://example.com/x'), '/y', null, false, 'https');
 
         $this->assertSame('https://example.com/y', $response->getTargetUrl());
         $this->assertSame(302, $response->getStatusCode());

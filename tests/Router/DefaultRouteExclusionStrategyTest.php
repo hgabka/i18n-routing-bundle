@@ -15,7 +15,7 @@ class DefaultRouteExclusionStrategyTest extends TestCase
     #[DataProvider('routes')]
     public function testExclusion(string $name, array $options, bool $expected): void
     {
-        $this->assertSame($expected, (new DefaultRouteExclusionStrategy())->shouldExcludeRoute($name, new Route('/x', [], [], $options)));
+        $this->assertSame($expected, new DefaultRouteExclusionStrategy()->shouldExcludeRoute($name, new Route('/x', [], [], $options)));
     }
 
     public static function routes(): array

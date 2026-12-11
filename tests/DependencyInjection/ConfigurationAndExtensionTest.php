@@ -106,7 +106,7 @@ class ConfigurationAndExtensionTest extends TestCase
 
     public function testAlias(): void
     {
-        $this->assertSame('jms_i18n_routing', (new JMSI18nRoutingExtension())->getAlias());
+        $this->assertSame('jms_i18n_routing', new JMSI18nRoutingExtension()->getAlias());
     }
 
     public function testSetRouterPassReplacesTheRouterAlias(): void
@@ -115,7 +115,7 @@ class ConfigurationAndExtensionTest extends TestCase
         $container->setDefinition('translator', new Definition('Symfony\\Component\\Translation\\Translator'));
         $container->setDefinition('jms_i18n_routing.router', new Definition('stdClass'));
 
-        (new SetRouterPass())->process($container);
+        new SetRouterPass()->process($container);
 
         $this->assertSame('jms_i18n_routing.router', (string) $container->getAlias('router'));
         $this->assertTrue($container->getAlias('router')->isPublic());
@@ -127,19 +127,19 @@ class ConfigurationAndExtensionTest extends TestCase
         $container->setDefinition('translator', new Definition('%translator.identity.class%'));
 
         $this->expectException(RuntimeException::class);
-        (new SetRouterPass())->process($container);
+        new SetRouterPass()->process($container);
     }
 
     private function process(array $config): array
     {
-        return (new Processor())->processConfiguration(new Configuration(), [$config]);
+        return new Processor()->processConfiguration(new Configuration(), [$config]);
     }
 
     private function load(array $config, array $bundles = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.bundles', $bundles);
-        (new JMSI18nRoutingExtension())->load([$config], $container);
+        new JMSI18nRoutingExtension()->load([$config], $container);
 
         return $container;
     }

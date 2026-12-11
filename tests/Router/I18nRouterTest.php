@@ -242,7 +242,7 @@ class I18nRouterTest extends TestCase
             }
         };
 
-        $this->assertSame(['warmed:/cache'], (new I18nRouter($inner, new Container()))->warmUp('/cache'));
+        $this->assertSame(['warmed:/cache'], new I18nRouter($inner, new Container())->warmUp('/cache'));
     }
 
     private function router(string $strategy = 'custom', array $hostMap = [], ?Request $request = null, bool $redirectToHost = true, ?RequestContext $context = null): I18nRouter
