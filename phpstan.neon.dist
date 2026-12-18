@@ -1,0 +1,15 @@
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+
+parameters:
+    level: 7
+    paths:
+        - Controller
+        - DependencyInjection
+        - EventListener
+        - Exception
+        - JMSI18nRoutingBundle.php
+        - Router
+        - Translation
+    excludePaths:
+        - Resources
