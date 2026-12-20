@@ -13,3 +13,5 @@ parameters:
         - Translation
     excludePaths:
         - Resources
+        # needs jms/translation-bundle, which is not installed
+        - Translation/RouteTranslationExtractor.php
