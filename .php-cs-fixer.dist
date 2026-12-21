@@ -1,9 +1,9 @@
 <?php
-$srcDir = __DIR__;
+$srcDir = __DIR__ . DIRECTORY_SEPARATOR . 'src';
 $finder = PhpCsFixer\Finder::create()
     ->in([$srcDir])
     // Skip auto generated migration files.
-    ->exclude(['Migrations', 'vendor'])
+    ->exclude('Migrations')
 ;
 $config = new PhpCsFixer\Config();
 return $config
