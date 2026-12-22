@@ -5,9 +5,13 @@ namespace JMS\I18nRoutingBundle\Router;
 use JMS\I18nRoutingBundle\Exception\NotAcceptableLanguageException;
 use LogicException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\CacheWarmer\WarmableInterface;
+use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
@@ -112,6 +116,9 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
 
     /**
      * @param array<string, mixed> $parameters
+     *
+     * @throws LogicException
+     * @throws ServiceCircularReferenceException
      */
     public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
     {
@@ -156,6 +163,14 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
     }
 
     /**
+     * @throws NotAcceptableLanguageException
+     * @throws ParameterNotFoundException
+     * @throws LogicException
+     * @throws MethodNotAllowedException
+     * @throws ResourceNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function match(string $pathinfo): array
@@ -163,6 +178,11 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return $this->matchI18n($this->getMatcher()->match($pathinfo), $pathinfo);
     }
 
+    /**
+     * @throws LogicException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     */
     public function getRouteCollection(): RouteCollection
     {
         $collection = $this->innerRouter->getRouteCollection();
@@ -181,6 +201,14 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
     }
 
     /**
+     * @throws NotAcceptableLanguageException
+     * @throws ParameterNotFoundException
+     * @throws LogicException
+     * @throws MethodNotAllowedException
+     * @throws ResourceNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return array<string, mixed>
      */
     public function matchRequest(Request $request): array
@@ -188,11 +216,19 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
         return $this->matchI18n($this->getMatcher()->matchRequest($request), $request->getPathInfo());
     }
 
+    /**
+     * @throws LogicException
+     * @throws ServiceCircularReferenceException
+     */
     private function getMatcher(): UrlMatcher
     {
         return $this->matcher ??= new UrlMatcher($this->getRouteCollection(), $this->context);
     }
 
+    /**
+     * @throws LogicException
+     * @throws ServiceCircularReferenceException
+     */
     private function getGenerator(): UrlGenerator
     {
         return $this->generator ??= new UrlGenerator($this->getRouteCollection(), $this->context);
@@ -200,6 +236,12 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
 
     /**
      * @param array<string, mixed> $params
+     *
+     * @throws NotAcceptableLanguageException
+     * @throws ParameterNotFoundException
+     * @throws ResourceNotFoundException
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
      *
      * @return array<string, mixed>
      */
@@ -297,6 +339,9 @@ class I18nRouter implements RouterInterface, RequestMatcherInterface, WarmableIn
     }
 
     /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     *
      * @return null|Request
      */
     private function getRequest(): ?Request

@@ -3,12 +3,18 @@
 namespace JMS\I18nRoutingBundle\DependencyInjection;
 
 use Exception;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 
-final class Configuration implements ConfigurationInterface
+final readonly class Configuration implements ConfigurationInterface
 {
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $tb = new TreeBuilder('jms_i18n_routing');

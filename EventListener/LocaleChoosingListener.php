@@ -2,7 +2,9 @@
 
 namespace JMS\I18nRoutingBundle\EventListener;
 
+use InvalidArgumentException;
 use JMS\I18nRoutingBundle\Router\LocaleResolverInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -31,6 +33,10 @@ readonly class LocaleChoosingListener
     ) {
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     */
     public function onKernelException(ExceptionEvent $event): void
     {
         if (HttpKernelInterface::MAIN_REQUEST !== $event->getRequestType()) {

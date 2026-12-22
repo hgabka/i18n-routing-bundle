@@ -2,6 +2,9 @@
 
 namespace JMS\I18nRoutingBundle\Router;
 
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
+use Symfony\Component\HttpFoundation\Exception\SessionNotFoundException;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -28,6 +31,10 @@ readonly class DefaultLocaleResolver implements LocaleResolverInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @throws BadRequestException
+     * @throws SessionNotFoundException
+     * @throws SuspiciousOperationException
      */
     public function resolveLocale(Request $request, array $availableLocales): ?string
     {

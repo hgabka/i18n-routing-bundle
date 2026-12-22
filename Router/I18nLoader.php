@@ -9,7 +9,7 @@ use Symfony\Component\Routing\RouteCollection;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class I18nLoader
+readonly class I18nLoader
 {
     public const string ROUTING_PREFIX = '__RG__';
 
