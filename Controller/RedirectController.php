@@ -2,6 +2,8 @@
 
 namespace JMS\I18nRoutingBundle\Controller;
 
+use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,8 +18,12 @@ use Symfony\Component\HttpFoundation\Response;
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class RedirectController
+readonly class RedirectController
 {
+    /**
+     * @throws InvalidArgumentException
+     * @throws SuspiciousOperationException
+     */
     public function redirectAction(Request $request, ?string $path, ?string $host = null, bool $permanent = false, ?string $scheme = null, int $httpPort = 80, int $httpsPort = 443): Response
     {
         if (!$path) {

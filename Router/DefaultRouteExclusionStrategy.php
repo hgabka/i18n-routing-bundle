@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Route;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class DefaultRouteExclusionStrategy implements RouteExclusionStrategyInterface
+readonly class DefaultRouteExclusionStrategy implements RouteExclusionStrategyInterface
 {
     public function shouldExcludeRoute(string $routeName, Route $route): bool
     {

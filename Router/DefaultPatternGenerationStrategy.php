@@ -4,6 +4,7 @@ namespace JMS\I18nRoutingBundle\Router;
 
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Translation\Exception\InvalidArgumentException;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -13,7 +14,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
  */
-class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInterface
+readonly class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInterface
 {
     public const string STRATEGY_PREFIX = 'prefix';
     public const string STRATEGY_PREFIX_EXCEPT_DEFAULT = 'prefix_except_default';
@@ -34,6 +35,9 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
 
     /**
      * {@inheritDoc}
+     *
+     * @throws InvalidArgumentException
+     * @throws \InvalidArgumentException
      */
     public function generateI18nPatterns(string $routeName, Route $route): array
     {

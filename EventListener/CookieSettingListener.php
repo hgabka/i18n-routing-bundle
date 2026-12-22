@@ -2,7 +2,9 @@
 
 namespace JMS\I18nRoutingBundle\EventListener;
 
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
@@ -26,6 +28,10 @@ readonly class CookieSettingListener
     ) {
     }
 
+    /**
+     * @throws BadRequestException
+     * @throws InvalidArgumentException
+     */
     public function onKernelResponse(ResponseEvent $event): void
     {
         // Check if the current response contains an error. If it does, do not set the cookie as the Locale may not be properly set
