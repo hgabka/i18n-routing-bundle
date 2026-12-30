@@ -82,10 +82,10 @@ vendor/bin/phpunit
 - Típusos interfészek (BC: az implementálóknak kellenek a visszatérési típusok), típusos konstansok és property-k (`readonly`, promoted).
 - Javítások: az `I18nRouter::generate()` `finally` blokkban állítja vissza a host-ot (a változó feltételesen volt definiálva); egy rosszindulatú `?hl[]=x` figyelmen kívül marad (eddig 400-as válasz); a süti path/domain alapértelmezése `'/'` és `null` (a `defaultNull('/')` figyelmen kívül hagyta az argumentumát); a stratégia katalógussal rendelkező translatort kap (a legacy ág megszűnt).
 
-## Licenc
-
-Apache-2.0 (az eredeti JMSI18nRoutingBundle licence szerint), lásd: `Resources/meta/LICENSE`.
-
 ## 8.10.0
 
 - Kódkarbantartás: PHPStan 5-7. szint hibamentes, importok, `new` zárójelek nélkül.
+
+## Licenc
+
+Apache-2.0 (az eredeti JMSI18nRoutingBundle licence szerint), lásd: `Resources/meta/LICENSE`.
